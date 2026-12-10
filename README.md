@@ -11,7 +11,7 @@ javac BusManagementSystem.java
 java BusManagementSystem
 ```
 
-Open http://localhost:8080/buses in a browser.
+Keep `index.html` in the same folder, then open http://localhost:8080 for the web page. The raw data is at `/buses`.
 
 ## API
 
@@ -19,7 +19,7 @@ Open http://localhost:8080/buses in a browser.
 |---|---|---|---|
 | GET | /buses | sort=fare (optional) | List buses |
 | POST | /buses | source, destination, fare, seats | Add a bus |
-| POST | /bookings | busId, name | Book a seat or join the waiting list |
+| POST | /bookings | busId, name, seat (optional) | Book a seat or join the waiting list |
 | DELETE | /bookings | busId, seat | Cancel a booking |
 
 Example:

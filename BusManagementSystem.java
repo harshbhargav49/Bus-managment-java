@@ -6,6 +6,8 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.*;
 
 /**
@@ -39,7 +41,9 @@ public class BusManagementSystem {
         String toJson() {
             return "{\"id\":" + id + ",\"source\":" + quote(source) + ",\"destination\":" + quote(destination)
                     + ",\"fare\":" + fare + ",\"totalSeats\":" + seats.length + ",\"freeSeats\":" + freeSeats()
-                    + ",\"waiting\":" + waiting.size() + "}";
+                    + ",\"waiting\":" + waiting.size()
+                    + ",\"seats\":" + names(Arrays.asList(seats))
+                    + ",\"waitingList\":" + names(waiting) + "}";
         }
     }
 
@@ -98,6 +102,10 @@ public class BusManagementSystem {
     }
 
     static void handle(HttpExchange ex) throws IOException {
+        if (ex.getRequestURI().getPath().equals("/") && ex.getRequestMethod().equals("GET")) {
+            sendPage(ex);
+            return;
+        }
         int status = 200;
         String body;
         try {
@@ -120,7 +128,14 @@ public class BusManagementSystem {
             } else if (path.equals("/bookings") && method.equals("POST")) {
                 Bus bus = findBus(p);
                 String name = text(p, "name");
-                int seat = book(bus, name);
+                int seat;
+                if (p.containsKey("seat")) {                  // passenger picked a seat
+                    seat = number(p, "seat", bus.seats.length);
+                    if (bus.seats[seat - 1] != null) throw new ApiException(409, "Seat is already booked");
+                    bus.seats[seat - 1] = name;
+                } else {
+                    seat = book(bus, name);
+                }
                 status = 201;
                 body = seat > 0
                         ? "{\"status\":\"BOOKED\",\"busId\":" + bus.id + ",\"seat\":" + seat + "}"
@@ -152,6 +167,25 @@ public class BusManagementSystem {
     }
 
     // ---------- Helpers ----------
+
+    static String names(Collection<String> list) {
+        StringJoiner json = new StringJoiner(",", "[", "]");
+        for (String name : list) json.add(name == null ? "null" : quote(name));
+        return json.toString();
+    }
+
+    /** Sends the web page (index.html, kept in the same folder as this program). */
+    static void sendPage(HttpExchange ex) throws IOException {
+        Path file = Path.of("index.html");
+        boolean found = Files.exists(file);
+        byte[] bytes = found ? Files.readAllBytes(file)
+                : "index.html not found in this folder".getBytes(StandardCharsets.UTF_8);
+        ex.getResponseHeaders().set("Content-Type", (found ? "text/html" : "text/plain") + "; charset=utf-8");
+        ex.sendResponseHeaders(found ? 200 : 404, bytes.length);
+        try (OutputStream out = ex.getResponseBody()) {
+            out.write(bytes);
+        }
+    }
 
     static Map<String, String> params(String query) {
         Map<String, String> map = new HashMap<>();
@@ -197,13 +231,13 @@ public class BusManagementSystem {
     }
 
     public static void main(String[] args) throws IOException {
-        addBus("Mumbai", "Pune", 450, 40);
-        addBus("Delhi", "Jaipur", 600, 40);
+        addBus("Mumbai", "Pune", 450, 32);
+        addBus("Delhi", "Jaipur", 600, 32);
         addBus("Pune", "Nashik", 300, 2);   // small bus, to demo the waiting list
 
         HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 8080), 0);
         server.createContext("/", BusManagementSystem::handle);
         server.start();
-        System.out.println("Server running at http://localhost:8080/buses");
+        System.out.println("Server running at http://localhost:8080");
     }
 }

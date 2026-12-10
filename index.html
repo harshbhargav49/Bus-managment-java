@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safar | Bus Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+  :root {
+    --green:#0E5A3A; --green-d:#093F29; --yellow:#FFC20E; --asphalt:#1E2326; --chalk:#F2F5F1; --white:#fff;
+    --red:#C7312B; --line:#D3DAD1; --muted:#566068; --free:#E4F3E9;
+    --head:'Barlow Condensed','Arial Narrow',Arial,sans-serif; --body:'Barlow',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:var(--body); font-size:17px; line-height:1.5; color:var(--asphalt); background:var(--chalk); }
+  h1,h2,h3,h4 { font-family:var(--head); font-weight:700; line-height:1.05; margin:0; letter-spacing:.2px; }
+  h1 { font-size:clamp(2.6rem,6.5vw,4.6rem); }
+  h2 { font-size:clamp(1.9rem,4vw,2.6rem); }
+  h3 { font-size:1.45rem; }
+  p { margin:0; }
+  a { color:inherit; }
+  button, input, select { font-family:inherit; font-size:1rem; }
+  :focus-visible { outline:3px solid var(--yellow); outline-offset:2px; }
+  .hidden { display:none !important; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 18px; }
+  .muted { color:var(--muted); }
+  .small { font-size:.9rem; }
+
+  /* buttons */
+  .btn { display:inline-block; border:0; border-radius:4px; padding:11px 20px; background:var(--green); color:#fff; font-weight:600; cursor:pointer; text-decoration:none; line-height:1.2; }
+  .btn:hover { background:var(--green-d); }
+  .btn.yellow { background:var(--yellow); color:var(--asphalt); }
+  .btn.yellow:hover { background:#e9ae00; }
+  .btn.plain { background:transparent; color:var(--asphalt); box-shadow:inset 0 0 0 2px var(--asphalt); }
+  .btn.plain:hover { background:var(--asphalt); color:#fff; }
+  .btn.red { background:var(--red); } .btn.red:hover { background:#a62620; }
+  .btn.sm { padding:7px 13px; font-size:.9rem; }
+  .btn:disabled { opacity:.4; cursor:not-allowed; }
+  .row-actions { display:flex; flex-wrap:wrap; gap:10px; }
+
+  /* top bar */
+  .bar { background:var(--asphalt); color:#fff; }
+  .bar-in { display:flex; align-items:center; flex-wrap:wrap; gap:6px 24px; padding-top:12px; padding-bottom:12px; }
+  .logo { display:flex; align-items:center; gap:10px; text-decoration:none; font-family:var(--head); font-weight:700; font-size:1.9rem; letter-spacing:.5px; }
+  .logo svg { display:block; }
+  .links { display:flex; gap:4px; order:3; width:100%; overflow-x:auto; }
+  .links a { text-decoration:none; padding:6px 12px; border-radius:4px; color:#d9dfd9; white-space:nowrap; }
+  .links a.on { background:#fff; color:var(--asphalt); font-weight:600; }
+  .links a:hover:not(.on) { background:#333a3e; }
+  .bar-right { margin-left:auto; display:flex; align-items:center; gap:10px; }
+  .bar-right .who { color:#d9dfd9; font-size:.95rem; }
+  .bar .btn.plain { color:#fff; box-shadow:inset 0 0 0 2px #fff; } .bar .btn.plain:hover { background:#fff; color:var(--asphalt); }
+  @media (min-width:860px) { .links { order:0; width:auto; } .bar-right { margin-left:auto; } }
+
+  /* hero */
+  .hero { background:var(--green); color:#fff; padding:44px 0 0; }
+  .hero-grid { display:grid; gap:30px; align-items:center; }
+  @media (min-width:900px) { .hero-grid { grid-template-columns:1.05fr .95fr; } }
+  .hero p.lead { font-size:1.15rem; max-width:34em; margin-top:16px; color:#dcebe2; }
+  .board { background:var(--asphalt); border:6px solid #3a4146; border-radius:6px; padding:22px 24px 20px; color:var(--yellow); min-height:238px; box-shadow:0 0 0 3px var(--green-d); }
+  .board .dest { font-family:var(--head); font-weight:700; font-size:clamp(3rem,8vw,5rem); line-height:1; text-transform:uppercase; letter-spacing:2px; }
+  .board .from { color:#fff; font-size:1.1rem; margin-top:6px; }
+  .board .meta { display:flex; flex-wrap:wrap; gap:6px 22px; margin-top:18px; padding-top:14px; border-top:2px dashed #4b5358; color:#e8ecd3; font-size:1rem; }
+  .board .meta b { color:var(--yellow); font-family:var(--head); font-size:1.5rem; font-weight:700; margin-right:6px; }
+  .board.flip .dest, .board.flip .from, .board.flip .meta { animation:flip .55s ease; }
+  @keyframes flip { 0% { opacity:0; transform:translateY(-10px); } 100% { opacity:1; transform:none; } }
+  @media (prefers-reduced-motion:reduce) { .board.flip .dest, .board.flip .from, .board.flip .meta { animation:none; } html { scroll-behavior:auto; } }
+
+  /* search strip (ticket counter) */
+  .counter { background:#fff; color:var(--asphalt); border-radius:6px 6px 0 0; margin-top:36px; padding:18px 18px 20px; display:grid; gap:14px; }
+  @media (min-width:860px) { .counter { grid-template-columns:1fr 1fr 1fr auto; align-items:end; gap:0; padding:20px 22px; } .counter .f { padding:0 18px; border-left:2px dashed var(--line); } .counter .f:first-child { padding-left:0; border-left:0; } .counter .f:nth-child(3) { padding-right:22px; } }
+  label { display:block; font-weight:600; font-size:.88rem; color:var(--muted); margin-bottom:4px; }
+  input, select { width:100%; padding:11px 12px; border:2px solid var(--line); border-radius:4px; background:#fff; color:var(--asphalt); }
+  input:focus, select:focus { border-color:var(--green); outline:none; }
+  .counter input { border-color:transparent; border-bottom-color:var(--line); border-radius:0; padding-left:0; font-size:1.2rem; font-weight:500; }
+
+  /* sections */
+  section.block { padding:56px 0 8px; }
+  .sec-head { max-width:40em; margin-bottom:22px; }
+  .sec-head p { margin-top:8px; color:var(--muted); }
+
+  .timetable { background:#fff; border-radius:6px; overflow:hidden; box-shadow:0 1px 0 var(--line); }
+  .tt-row { display:grid; gap:4px 16px; padding:16px 20px; border-top:1px solid var(--line); align-items:center; grid-template-columns:1fr auto; }
+  .tt-row:first-child { border-top:0; }
+  .tt-row .rt { font-family:var(--head); font-size:1.75rem; font-weight:700; }
+  .tt-row .info { color:var(--muted); font-size:.95rem; grid-column:1 / -1; }
+  @media (min-width:760px) { .tt-row { grid-template-columns:1.4fr 1.5fr auto auto; } .tt-row .info { grid-column:auto; } }
+  .tt-row .fare { font-family:var(--head); font-size:1.5rem; font-weight:600; }
+
+  .three { display:grid; gap:26px; }
+  @media (min-width:800px) { .three { grid-template-columns:repeat(3,1fr); gap:34px; } }
+  .three > div { border-top:6px solid var(--green); padding-top:14px; }
+  .three h3 { margin-bottom:8px; }
+
+  .steps { display:grid; gap:20px; counter-reset:s; }
+  @media (min-width:800px) { .steps { grid-template-columns:repeat(3,1fr); } }
+  .step { display:grid; grid-template-columns:auto 1fr; gap:4px 16px; }
+  .step .n { grid-row:span 2; font-family:var(--head); font-weight:700; font-size:4.2rem; line-height:.9; color:var(--yellow); background:var(--asphalt); padding:8px 14px 10px; border-radius:4px; align-self:start; }
+  .step h3 { align-self:end; }
+
+  footer.foot { margin-top:64px; background:var(--asphalt); color:#cbd2cb; padding:30px 0 40px; font-size:.95rem; }
+  footer.foot b { color:#fff; }
+  footer.foot .live { margin-bottom:12px; color:#fff; font-size:1.05rem; }
+
+  /* search page */
+  .page-head { background:var(--green); color:#fff; padding:26px 0 24px; }
+  .page-head p { color:#dcebe2; margin-top:6px; }
+  .search-layout { display:grid; gap:22px; padding-top:26px; align-items:start; }
+  @media (min-width:900px) { .search-layout { grid-template-columns:270px 1fr; } .filters { position:sticky; top:14px; } }
+  .filters { background:#fff; border-radius:6px; padding:18px; display:grid; gap:14px; }
+  .filters h3 { font-size:1.3rem; }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .chip { border:2px solid var(--line); background:#fff; border-radius:999px; padding:5px 13px; cursor:pointer; font-weight:500; }
+  .chip.on { background:var(--asphalt); border-color:var(--asphalt); color:#fff; }
+  input[type=range] { padding:0; border:0; accent-color:var(--green); }
+
+  .strip { background:#fff; border-radius:4px; display:grid; margin-bottom:14px; box-shadow:0 1px 0 var(--line); }
+  @media (min-width:760px) { .strip { grid-template-columns:150px 1fr 200px; } }
+  .strip .time { padding:16px 18px; background:var(--asphalt); color:var(--yellow); border-radius:4px 4px 0 0; display:flex; align-items:baseline; gap:10px; }
+  @media (min-width:760px) { .strip .time { display:block; border-radius:4px 0 0 4px; } }
+  .strip .time b { font-family:var(--head); font-size:2.7rem; line-height:1; font-weight:700; display:block; }
+  .strip .time span { color:#e8ecd3; font-size:.95rem; }
+  .strip .main { padding:16px 20px; }
+  .strip .main .rt { font-family:var(--head); font-size:1.7rem; font-weight:700; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .tag { font-size:.85rem; font-weight:500; padding:2px 10px; border-radius:999px; background:var(--chalk); border:1px solid var(--line); }
+  .tag.ok { background:var(--free); border-color:#b7dcc4; color:#0a4a2f; }
+  .tag.full { background:#fbe3e1; border-color:#efb7b2; color:#8e211c; }
+  .tag.wait { background:#fff1c2; border-color:#f0d57a; color:#6b4a00; }
+  .stub { position:relative; padding:16px 20px 18px; border-top:2px dashed var(--line); display:flex; flex-direction:column; justify-content:center; gap:10px; }
+  .stub::before, .stub::after { content:""; position:absolute; width:22px; height:22px; border-radius:50%; background:var(--chalk); top:-12px; }
+  .stub::before { left:-11px; } .stub::after { right:-11px; }
+  @media (min-width:760px) { .stub { border-top:0; border-left:2px dashed var(--line); } .stub::before { top:-11px; left:-12px; } .stub::after { top:auto; bottom:-11px; right:auto; left:-12px; } }
+  .stub .price { font-family:var(--head); font-size:2rem; font-weight:700; line-height:1; }
+  .empty { background:#fff; border-radius:6px; padding:28px; }
+
+  /* modal */
+  #overlay { position:fixed; inset:0; background:rgba(20,26,28,.62); display:flex; align-items:flex-end; justify-content:center; z-index:50; }
+  @media (min-width:760px) { #overlay { align-items:center; padding:20px; } }
+  #modal { background:var(--chalk); width:100%; max-width:780px; max-height:94vh; overflow:auto; border-radius:10px 10px 0 0; }
+  @media (min-width:760px) { #modal { border-radius:8px; } }
+  .m-head { background:var(--asphalt); color:#fff; padding:16px 20px; display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+  .m-head h3 { color:var(--yellow); }
+  .m-head .x { background:none; border:0; color:#fff; font-size:1.7rem; line-height:1; cursor:pointer; padding:0 4px; }
+  .m-body { padding:18px 20px 22px; display:grid; gap:20px; }
+  @media (min-width:760px) { .m-body.two { grid-template-columns:1fr 280px; } }
+  .floor { background:#fff; border:3px solid var(--asphalt); border-radius:30px 30px 8px 8px; padding:16px 18px 18px; max-width:330px; margin:0 auto; width:100%; }
+  .floor .cab { display:flex; justify-content:space-between; align-items:center; border-bottom:2px dashed var(--line); padding-bottom:10px; margin-bottom:14px; color:var(--muted); font-size:.9rem; }
+  .seatgrid { display:grid; grid-template-columns:repeat(2,1fr) 22px repeat(2,1fr); gap:9px; }
+  .seat { height:46px; border-radius:6px 6px 3px 3px; border:2px solid var(--green); border-top-width:7px; background:#fff; color:var(--green-d); font-weight:600; cursor:pointer; padding:0; }
+  .seat:hover:not(:disabled) { background:var(--free); }
+  .seat.sel, .seat.sel:hover { background:var(--green); color:#fff; }
+  .seat.mine { background:var(--yellow); border-color:#b88a00; color:var(--asphalt); cursor:default; }
+  .seat.taken { background:repeating-linear-gradient(45deg,#e5e8e4,#e5e8e4 5px,#d6dbd5 5px,#d6dbd5 10px); border-color:#b5bcb3; color:#8b938a; cursor:not-allowed; }
+  .keys { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.85rem; color:var(--muted); margin-top:12px; justify-content:center; }
+  .keys i { display:inline-block; width:14px; height:14px; border-radius:3px; margin-right:5px; vertical-align:-2px; border:2px solid var(--green); }
+  .receipt { background:#fff; padding:16px 18px; border-radius:4px; align-self:start; }
+  .receipt h4 { font-size:1.35rem; margin-bottom:8px; }
+  .receipt .line { display:flex; justify-content:space-between; gap:10px; padding:5px 0; border-bottom:1px dashed var(--line); }
+  .receipt .total { font-family:var(--head); font-size:1.8rem; font-weight:700; display:flex; justify-content:space-between; padding-top:10px; }
+  .receipt .field { margin-top:10px; }
+  .err { color:var(--red); font-weight:500; min-height:1.3em; margin-top:8px; font-size:.95rem; }
+
+  .ticket { background:#fff; border-radius:6px; display:grid; margin-bottom:14px; border-left:8px solid var(--green); }
+  @media (min-width:640px) { .ticket { grid-template-columns:1fr 150px; } }
+  .ticket .tb { padding:16px 18px; }
+  .ticket .rt { font-family:var(--head); font-size:1.9rem; font-weight:700; }
+  .ticket dl { display:grid; grid-template-columns:auto 1fr; gap:3px 14px; margin:10px 0 0; }
+  .ticket dt { color:var(--muted); } .ticket dd { margin:0; font-weight:600; }
+  .ticket .qr { padding:14px; border-top:2px dashed var(--line); text-align:center; }
+  @media (min-width:640px) { .ticket .qr { border-top:0; border-left:2px dashed var(--line); } }
+  .ticket .qr svg { width:100%; max-width:118px; height:auto; }
+  .ticket .qr p { font-size:.75rem; color:var(--muted); margin-top:4px; }
+
+  .toast { position:fixed; left:50%; transform:translateX(-50%); bottom:18px; background:var(--asphalt); color:#fff; padding:11px 18px; border-radius:4px; z-index:80; max-width:92vw; border-left:6px solid var(--yellow); }
+
+  /* trips + lists */
+  .panel { background:#fff; border-radius:6px; padding:18px 20px; margin-bottom:16px; }
+  .panel h3 { margin-bottom:8px; }
+  .li { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; padding:12px 0; border-top:1px solid var(--line); }
+  .li:first-of-type { border-top:0; }
+  .li .l { flex:1 1 230px; min-width:0; }
+
+  /* admin */
+  .admin { display:grid; gap:0; min-height:70vh; }
+  @media (min-width:900px) { .admin { grid-template-columns:230px 1fr; } }
+  .side { background:var(--asphalt); padding:10px 12px; display:flex; gap:4px; overflow-x:auto; }
+  @media (min-width:900px) { .side { flex-direction:column; padding:22px 14px; } }
+  .side a { text-decoration:none; color:#cdd4cd; padding:9px 14px; border-radius:4px; white-space:nowrap; }
+  .side a.on { background:var(--yellow); color:var(--asphalt); font-weight:600; }
+  .side a:hover:not(.on) { background:#343b3f; }
+  .a-main { padding:24px 18px 40px; min-width:0; }
+  .a-main h2 { margin-bottom:16px; }
+  .fig { display:grid; grid-template-columns:repeat(2,1fr); background:#fff; border-radius:6px; margin-bottom:18px; }
+  @media (min-width:760px) { .fig { grid-template-columns:repeat(4,1fr); } }
+  .fig > div { padding:16px 18px; border-left:1px solid var(--line); border-top:1px solid var(--line); }
+  .fig b { font-family:var(--head); font-size:2.1rem; display:block; line-height:1.1; }
+  .depot { width:100%; border-collapse:collapse; background:#fff; border-radius:6px; overflow:hidden; font-size:.97rem; }
+  .depot th { text-align:left; background:var(--asphalt); color:#fff; padding:10px 12px; font-weight:600; white-space:nowrap; }
+  .depot td { padding:11px 12px; border-top:1px solid var(--line); vertical-align:middle; }
+  .tablewrap { overflow-x:auto; margin-bottom:18px; border-radius:6px; }
+  .meter { background:#e4e9e2; height:12px; border-radius:2px; min-width:90px; overflow:hidden; }
+  .meter i { display:block; height:100%; background:var(--green); }
+  .form-grid { display:grid; gap:12px; }
+  @media (min-width:700px) { .form-grid { grid-template-columns:repeat(4,1fr); } }
+  .logrow { padding:9px 0; border-top:1px solid var(--line); }
+  .logrow:first-child { border-top:0; }
+  .logrow time { color:var(--muted); margin-right:8px; font-size:.9rem; }
+  table.ds { width:100%; border-collapse:collapse; background:#fff; border-radius:6px; overflow:hidden; }
+  .ds th { background:var(--asphalt); color:#fff; text-align:left; padding:10px 14px; }
+  .ds td { padding:11px 14px; border-top:1px solid var(--line); vertical-align:top; }
+  .m-head h3 { color:var(--yellow); }
+  .addbar input { min-width:0; }
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap bar-in"><a class="logo" href="#top"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="5" width="28" height="21" rx="4" fill="#FFC20E"/><rect x="6" y="9" width="8" height="7" rx="1" fill="#1E2326"/><rect x="16" y="9" width="8" height="7" rx="1" fill="#1E2326"/><rect x="26" y="9" width="3" height="7" rx="1" fill="#1E2326"/><rect x="3" y="19" width="28" height="3" fill="#0E5A3A"/><circle cx="10" cy="27" r="3.4" fill="#fff" stroke="#1E2326" stroke-width="2"/><circle cx="24" cy="27" r="3.4" fill="#fff" stroke="#1E2326" stroke-width="2"/></svg>Safar</a>
+<nav class="links" aria-label="Main"><a href="#top">Home</a><a href="#list">Buses</a><a href="#add-section">Add bus</a></nav></div></header>
+
+<section class="hero" id="top"><div class="wrap"><div class="hero-grid">
+  <div><h1>Choose your seat before you reach the bus stand.</h1>
+  <p class="lead">Pick the exact seat on the floor plan, and join the waiting list when a bus is full. The first cancelled seat is yours.</p></div>
+  <div class="board" id="board"></div></div>
+  <form class="counter" id="search">
+    <div class="f"><label for="from">From</label><input id="from" list="cities" placeholder="Any city" autocomplete="off"></div>
+    <div class="f"><label for="to">To</label><input id="to" list="cities" placeholder="Any city" autocomplete="off"></div>
+    <div class="f"><label for="order">Sort by</label><select id="order"><option value="">Bus number</option><option value="fare">Lowest fare</option></select></div>
+    <div class="f"><button class="btn yellow" style="width:100%;padding:14px 26px">Find buses</button></div>
+    <datalist id="cities"></datalist>
+  </form></div></section>
+
+<section class="block" id="list"><div class="wrap"><div class="sec-head"><h2>Buses</h2><p id="found"></p></div><div id="results"></div></div></section>
+
+<section class="block" id="add-section"><div class="wrap"><div class="sec-head"><h2>Add a bus</h2></div>
+  <div class="panel"><form class="form-grid addbar" id="add">
+    <div><label for="aSrc">From</label><input id="aSrc" name="source" required></div>
+    <div><label for="aDst">To</label><input id="aDst" name="destination" required></div>
+    <div><label for="aFare">Fare (₹)</label><input id="aFare" name="fare" type="number" min="1" max="100000" required></div>
+    <div><label for="aSeats">Seats</label><input id="aSeats" name="seats" type="number" min="1" max="100" required></div>
+    <div><button class="btn">Add bus</button></div>
+  </form></div></div></section>
+
+<footer class="foot"><div class="wrap"><p class="live" id="live"></p><p>A student project for Data Structures and Algorithms in Java.</p></div></footer>
+
+<div id="overlay" class="hidden"><div id="modal" role="dialog" aria-modal="true"></div></div>
+<div id="toast" class="toast hidden" role="status"></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+let buses = [], openId = null, picked = null, toastTimer, boardIndex = 0;
+
+async function api(path, method, params) {
+  const query = params ? '?' + new URLSearchParams(params) : '';
+  const response = await fetch(path + query, { method: method || 'GET' });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error);
+  return data;
+}
+
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.add('hidden'), 3500);
+}
+
+async function load() {
+  buses = await api('buses', 'GET', $('order').value ? { sort: $('order').value } : null);
+  const cities = [...new Set(buses.flatMap(b => [b.source, b.destination]))].sort();
+  $('cities').innerHTML = cities.map(c => '<option value="' + esc(c) + '">').join('');
+  const booked = buses.reduce((n, b) => n + b.totalSeats - b.freeSeats, 0);
+  const waiting = buses.reduce((n, b) => n + b.waiting, 0);
+  $('live').innerHTML = '<b>' + buses.length + ' buses</b>, <b>' + booked + ' seats</b> booked, <b>' + waiting + '</b> waiting for a seat.';
+  render();
+  if (openId !== null) renderModal();
+}
+
+function render() {
+  const from = $('from').value.trim().toLowerCase(), to = $('to').value.trim().toLowerCase();
+  const list = buses.filter(b => (!from || b.source.toLowerCase() === from) && (!to || b.destination.toLowerCase() === to));
+  $('found').textContent = list.length + (list.length === 1 ? ' bus found' : ' buses found');
+  $('results').innerHTML = list.length ? list.map(b =>
+    '<article class="strip"><div class="time"><b>' + b.id + '</b><span>Bus number</span></div>' +
+    '<div class="main"><div class="rt">' + esc(b.source) + ' to ' + esc(b.destination) + '</div>' +
+    '<div class="tags"><span class="tag ' + (b.freeSeats ? 'ok' : 'full') + '">' + (b.freeSeats ? b.freeSeats + ' of ' + b.totalSeats + ' seats free' : 'Full') + '</span>' +
+    (b.waiting ? '<span class="tag wait">' + b.waiting + ' waiting</span>' : '') + '</div></div>' +
+    '<div class="stub"><div><div class="price">₹' + b.fare + '</div><div class="muted small">per seat</div></div>' +
+    '<button class="btn ' + (b.freeSeats ? '' : 'yellow') + '" data-bus="' + b.id + '">' + (b.freeSeats ? 'Choose seats' : 'Join waiting list') + '</button></div></article>'
+  ).join('') : '<div class="empty"><h3>No buses match</h3><p class="muted">Clear the From and To boxes to see all buses.</p></div>';
+}
+
+function drawBoard() {
+  if (!buses.length) return;
+  const b = buses[boardIndex++ % buses.length], board = $('board');
+  board.innerHTML = '<div class="dest">' + esc(b.destination) + '</div><div class="from">from ' + esc(b.source) + '</div>' +
+    '<div class="meta"><span><b>' + b.id + '</b>bus number</span><span><b>' + b.freeSeats + '</b>seats free</span><span><b>' + b.fare + '</b>rupees</span></div>';
+  board.classList.remove('flip'); void board.offsetWidth; board.classList.add('flip');
+}
+
+function closeModal() {
+  openId = null; picked = null;
+  $('overlay').classList.add('hidden');
+}
+
+function renderModal() {
+  const bus = buses.find(b => b.id === openId);
+  if (!bus) return closeModal();
+  const typed = $('pName') ? $('pName').value : '';
+  const seats = bus.seats.map((name, i) => {
+    const col = i % 4 < 2 ? i % 4 + 1 : i % 4 + 2;
+    const place = 'style="grid-column:' + col + ';grid-row:' + (Math.floor(i / 4) + 1) + '"';
+    if (name) return '<button class="seat mine" style="cursor:pointer;grid-column:' + col + ';grid-row:' + (Math.floor(i / 4) + 1) + '" data-cancel="' + (i + 1) + '" title="' + esc(name) + ' (click to cancel)">' + (i + 1) + '</button>';
+    return '<button class="seat' + (picked === i + 1 ? ' sel' : '') + '" ' + place + ' data-seat="' + (i + 1) + '">' + (i + 1) + '</button>';
+  }).join('');
+  const full = bus.freeSeats === 0;
+  $('modal').innerHTML = '<div class="m-head"><h3>' + esc(bus.source) + ' to ' + esc(bus.destination) + '</h3><button class="x" data-close aria-label="Close">×</button></div>' +
+    '<div class="m-body two"><div><div class="floor"><div class="cab"><span>Front</span><span>Driver</span></div><div class="seatgrid">' + seats + '</div></div>' +
+    '<div class="keys"><span><i style="background:#fff"></i>Free</span><span><i style="background:#0E5A3A"></i>Selected</span><span><i style="background:#FFC20E;border-color:#b88a00"></i>Booked, click to cancel</span></div></div>' +
+    '<form class="receipt" id="book"><h4>' + (full ? 'This bus is full' : 'Your booking') + '</h4>' +
+    (full ? '<p>Join the line and you get the next cancelled seat.</p>' : '<div class="line"><span>Seat</span><b>' + (picked || 'next free') + '</b></div><div class="line"><span>Fare</span><b>₹' + bus.fare + '</b></div>') +
+    '<div class="field"><label for="pName">Full name</label><input id="pName" required></div>' +
+    '<div class="row-actions" style="margin-top:12px"><button class="btn ' + (full ? 'yellow' : '') + '">' + (full ? 'Join waiting list' : 'Confirm booking') + '</button></div>' +
+    (bus.waitingList.length ? '<p class="small" style="margin-top:12px"><b>Waiting:</b> ' + bus.waitingList.map(esc).join(', ') + '</p>' : '') + '</form></div>';
+  $('pName').value = typed;
+}
+
+async function run(action) {
+  try { toast(await action()); await load(); }
+  catch (error) { toast(error.message); await load(); }
+}
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.dataset.bus) { openId = Number(t.dataset.bus); picked = null; $('modal').innerHTML = ''; $('overlay').classList.remove('hidden'); renderModal(); }
+  else if (t.dataset.seat) { picked = picked === Number(t.dataset.seat) ? null : Number(t.dataset.seat); renderModal(); }
+  else if (t.dataset.cancel) {
+    const seat = Number(t.dataset.cancel), bus = buses.find(b => b.id === openId);
+    if (confirm('Cancel seat ' + seat + ' booked by ' + bus.seats[seat - 1] + '?')) run(async () => {
+      const r = await api('bookings', 'DELETE', { busId: openId, seat: seat });
+      return 'Seat ' + seat + ' cancelled' + (r.reassignedTo ? ' and given to ' + r.reassignedTo : '');
+    });
+  }
+  else if (t.id === 'overlay' || t.hasAttribute('data-close')) closeModal();
+});
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'search') { load().then(() => $('list').scrollIntoView()); }
+  if (e.target.id === 'add') run(async () => { await api('buses', 'POST', new FormData(e.target)); e.target.reset(); return 'Bus added'; });
+  if (e.target.id === 'book') run(async () => {
+    const name = $('pName').value, params = { busId: openId, name: name };
+    if (picked) params.seat = picked;
+    const r = await api('bookings', 'POST', params);
+    picked = null; $('pName').value = '';
+    return r.status === 'BOOKED' ? name + ' got seat ' + r.seat : name + ' is number ' + r.position + ' on the waiting list';
+  });
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+$('order').addEventListener('change', load);
+load().then(() => {
+  drawBoard();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(drawBoard, 3600);
+}).catch(error => toast(error.message));
+</script>
+</body>
+</html>
